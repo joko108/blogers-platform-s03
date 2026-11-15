@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
-import { LoginDto } from "../../types/login.dto";
+import { AuthAttributes } from "../../application/dto/auth-attributes";
 import { authService } from "../../application/auth.service";
 import { HttpStatus } from "../../../core/types/http-statuses";
 
 export const authPostHandler = async (
-    req: Request<{}, {}, LoginDto>,
+    req: Request<{}, {}, AuthAttributes>,
     res: Response
 ) => {
     const { loginOrEmail, password } = req.body;

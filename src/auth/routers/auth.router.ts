@@ -5,20 +5,50 @@ import { loginOrEmailValidation } from "../validation/login-or-email-input-dto.v
 import { inputValidationResultMiddleware } from "../../core/middlewares/validation/input-validation-result.middleware";
 import { authPostHandler } from "./handlers/auth-post.handler";
 import { accessTokenGuard } from "../guards/access-token.guard";
-import {authGetHandler} from "./handlers/auth-get.handler";
+import { authGetHandler } from "./handlers/auth-get.handler";
+import { emailValidation, loginValidation } from "../../users/validation/user-input-dto.validation";
+import { authPostRegistrationHandler } from "./handlers/auth-post-registration.handler";
+import { codeValidation } from "../validation/code.validation";
+import { authPostConfirmationHandler } from "./handlers/auth-post-confirmation.handler";
+import { emailForResendingValidation } from "../validation/email-for-resending.validation";
+import { authPostResendingHandler } from "./handlers/auth-post-resending.handler";
 
 export const authRouter = Router({});
 
-authRouter.post(
-    AUTH_ROUTES.BY_LOGIN,
-    passwordValidation,
-    loginOrEmailValidation,
-    inputValidationResultMiddleware,
-    authPostHandler
-);
+authRouter
+    .post(
+        AUTH_ROUTES.LOGIN,
+        passwordValidation,
+        loginOrEmailValidation,
+        inputValidationResultMiddleware,
+        authPostHandler
+    )
 
-authRouter.get(
-    AUTH_ROUTES.ME,
-    accessTokenGuard,
-    authGetHandler,
-);
+    .get(
+        AUTH_ROUTES.ME,
+        accessTokenGuard,
+        authGetHandler,
+    )
+
+    .post(
+        AUTH_ROUTES.REGISTRATION,
+        passwordValidation,
+        loginValidation,
+        emailValidation,
+        inputValidationResultMiddleware,
+        authPostRegistrationHandler
+    )
+
+    .post(
+        AUTH_ROUTES.REGISTRATION_CONFIRMATION,
+        codeValidation,
+        inputValidationResultMiddleware,
+        authPostConfirmationHandler
+    )
+
+    .post(
+        AUTH_ROUTES.REGISTRATION_EMAIL_RESENDING,
+        emailForResendingValidation,
+        inputValidationResultMiddleware,
+        authPostResendingHandler
+    );

@@ -1,10 +1,10 @@
 import { UserQueryInput } from "../routes/input/user-query.input";
 import { ObjectId, WithId } from "mongodb";
-import { User } from "../types/user";
 import { userCollection } from "../../db/collections";
+import { IUserDb } from "../types/i-user-db";
 
 export const usersQueryRepository = {
-    async findMany(queryDto: UserQueryInput): Promise<{ items: WithId<User>[]; totalCount: number }> {
+    async findMany(queryDto: UserQueryInput): Promise<{ items: WithId<IUserDb>[]; totalCount: number }> {
         const {
             pageNumber,
             pageSize,
@@ -42,7 +42,7 @@ export const usersQueryRepository = {
         return { items, totalCount };
     },
 
-    async findById(id: string): Promise<WithId<User> | null> {
+    async findById(id: string): Promise<WithId<IUserDb> | null> {
         return userCollection.findOne({ _id: new ObjectId(id) });
     },
 };

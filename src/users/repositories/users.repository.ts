@@ -1,15 +1,15 @@
 import { ObjectId, WithId } from "mongodb";
-import { User } from "../types/user";
 import { userCollection } from "../../db/collections";
+import { IUserDb } from "../types/i-user-db";
 
 export const usersRepository = {
 
-    async findById(id: string): Promise<WithId<User> | null> {
+    async findById(id: string): Promise<WithId<IUserDb> | null> {
         return userCollection.findOne({ _id: new ObjectId(id) });
     },
 
-    async create(dto: User): Promise<string> {
-        const insertResult = await userCollection.insertOne(dto);
+    async create(newUser: IUserDb): Promise<string> {
+        const insertResult = await userCollection.insertOne({ ...newUser });
         return insertResult.insertedId.toString();
     },
 
@@ -20,17 +20,49 @@ export const usersRepository = {
         return deleteResult.deletedCount > 0;
     },
 
-    async findByLoginOrEmail(loginOrEmail: string): Promise<WithId<User> | null> {
+    async findByLoginOrEmail(loginOrEmail: string): Promise<WithId<IUserDb> | null> {
         return await userCollection.findOne({
             $or: [{ login: loginOrEmail }, { email: loginOrEmail }],
         });
     },
 
-    async findByLogin(login: string): Promise<WithId<User> | null> {
+    async findByLogin(login: string): Promise<WithId<IUserDb> | null> {
         return await userCollection.findOne({ login });
     },
 
-    async findByEmail(email: string): Promise<WithId<User> | null> {
+    async findByEmail(email: string): Promise<WithId<IUserDb> | null> {
         return await userCollection.findOne({ email });
     },
+
+    async doesExistByLoginOrEmail(login: string, email: string): Promise<boolean> {
+        const user = await userCollection.findOne({ $or: [{ email }, { login }] });
+        return !!user;
+    },
+
+    async findByConfirmationCode(code: string): Promise<WithId<IUserDb> | null> {
+        return await userCollection.findOne({ "emailConfirmation.confirmationCode": code });
+    },
+
+    async confirmEmail(userId: string): Promise<boolean> {
+        const result = await userCollection.updateOne(
+            { _id: new ObjectId(userId) },
+            { $set: { "emailConfirmation.isConfirmed": true} },
+        );
+        return result.modifiedCount === 1;
+    },
+
+    async updateConfirmationCode(
+        userId: string, newCode: string, newExpirationDate: Date
+    ): Promise<boolean> {
+        const result = await userCollection.updateOne(
+            { _id: new ObjectId(userId) },
+            {
+                $set: {
+                    "emailConfirmation.confirmationCode": newCode,
+                    "emailConfirmation.expirationDate": newExpirationDate,
+                },
+            }
+        );
+        return result.modifiedCount === 1;
+    }
 };

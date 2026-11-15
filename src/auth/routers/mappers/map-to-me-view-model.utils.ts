@@ -1,8 +1,8 @@
 import { WithId } from "mongodb";
-import { User } from "../../../users/types/user";
 import { MeViewModel } from "../../types/me-view-model";
+import { IUserDb } from "../../../users/types/i-user-db";
 
-export const mapToMeViewModelUtils = (user: WithId<User>): MeViewModel => {
+export const mapToMeViewModelUtils = (user: WithId<IUserDb>): MeViewModel => {
     return {
         email: user.email,
         login: user.login,

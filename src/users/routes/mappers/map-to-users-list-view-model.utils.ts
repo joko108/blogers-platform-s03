@@ -1,9 +1,9 @@
 import { WithId } from "mongodb";
-import { User } from "../../types/user";
 import { UsersListViewModel } from "../../types/users-list-view-model";
+import { IUserDb } from "../../types/i-user-db";
 
 export const mapToUsersListViewModelUtils = (
-    items: WithId<User>[],
+    items: WithId<IUserDb>[],
     meta: { pageNumber: number, pageSize: number, totalCount: number }
 ): UsersListViewModel => {
     return {

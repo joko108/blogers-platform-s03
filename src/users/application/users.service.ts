@@ -1,9 +1,9 @@
 import { WithId } from "mongodb";
-import { User } from "../types/user";
 import { usersRepository } from "../repositories/users.repository";
 import { UsersAttributes } from "./dtos/users-attributes";
 import { DeleteResult } from "../../core/types/update.delete.result";
 import { bcryptService } from "../../auth/adapters/bcrypt.service";
+import { IUserDb } from "../types/i-user-db";
 
 export const usersService = {
     async create(dto: UsersAttributes): Promise<string> {
@@ -21,12 +21,18 @@ export const usersService = {
 
         const passwordHash = await bcryptService.generateHash(dto.password);
 
-        const newUser: User = {
+        const newUser: IUserDb = {
             login: dto.login,
-            password: passwordHash,
             email: dto.email,
+            passwordHash: passwordHash,
             createdAt: new Date(),
+            emailConfirmation: {
+                confirmationCode: '',
+                expirationDate: new Date(),
+                isConfirmed: true,
+            },
         };
+
         return await usersRepository.create(newUser);
     },
 
@@ -35,11 +41,11 @@ export const usersService = {
         return isDeleted ? { status: 'deleted' } : { status: 'not found' };
     },
 
-    async findByLogin(login: string): Promise<WithId<User> | null> {
+    async findByLogin(login: string): Promise<WithId<IUserDb> | null> {
         return usersRepository.findByLogin(login);
     },
 
-    async findByEmail(email: string): Promise<WithId<User> | null> {
+    async findByEmail(email: string): Promise<WithId<IUserDb> | null> {
         return usersRepository.findByEmail(email);
     },
 };

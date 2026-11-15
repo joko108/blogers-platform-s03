@@ -1,6 +1,9 @@
 export const AUTH_PATH = '/auth';
 
 export const AUTH_ROUTES = {
-    BY_LOGIN: '/login',
+    LOGIN: '/login',
+    REGISTRATION: '/registration',
+    REGISTRATION_CONFIRMATION: '/registration-confirmation',
+    REGISTRATION_EMAIL_RESENDING: "/registration-email-resending",
     ME: '/me',
 } as const;

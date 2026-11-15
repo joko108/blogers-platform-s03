@@ -15,4 +15,6 @@ export const SETTINGS = {
     DB_NAME: env.DB_NAME as string,
     AC_SECRET: env.AC_SECRET as string,
     AC_TIME: Number(env.AC_TIME),
+    EMAIL: env.EMAIL,
+    EMAIL_PASS: env.EMAIL_PASS,
 };

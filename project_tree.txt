@@ -49,7 +49,7 @@
 │   │   │   └── mappers
 │   │   │       └── map-to-me-view-model.utils.ts
 │   │   ├── types
-│   │   │   ├── login.dto.ts
+│   │   │   ├── auth-attributes.ts
 │   │   │   └── me-view-model.ts
 │   │   └── validation
 │   │       ├── login-or-email-input-dto.validation.ts

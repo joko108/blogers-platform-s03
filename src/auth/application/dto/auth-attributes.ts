@@ -1,4 +1,4 @@
-export type authAttributes = {
-    loginOrEmail: string;
-    password: string;
+export type AuthAttributes = {
+    loginOrEmail: string,
+    password: string,
 };

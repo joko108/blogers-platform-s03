@@ -10,7 +10,7 @@ export const accessTokenGuard = async (req: Request, res: Response, next: NextFu
     const [ authType, token ] = req.headers.authorization.split(' ');
     if (authType !== 'Bearer') return res.sendStatus(HttpStatus.Unauthorized_401);
 
-    const payload = await jwtService.verifyToken(token);
+    const payload = await jwtService.verifyAccessToken(token);
     if (payload) {
         const { userId } = payload;
 

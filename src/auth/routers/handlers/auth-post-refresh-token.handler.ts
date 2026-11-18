@@ -1,0 +1,34 @@
+import { Request, Response } from "express";
+import { HttpStatus } from "../../../core/types/http-statuses";
+import { authService } from "../../application/auth.service";
+
+export const authPostRefreshTokenHandler = async (req: Request, res: Response) => {
+    try {
+        // Extract refreshToken from cookie.
+        const refreshToken = req.cookies.refreshToken;
+        if (!refreshToken) {
+            res.sendStatus(HttpStatus.Unauthorized_401);
+            return;
+        }
+
+        // Update tokens.
+        const result = await authService.refreshTokens(refreshToken);
+        if (!result) {
+            res.sendStatus(HttpStatus.Unauthorized_401);
+            return;
+        }
+
+        // Sending a new refreshToken to the DB.
+        res.cookie('refreshToken', result.refreshToken, {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'strict',
+            maxAge: 20 * 1000, // 20 second
+        });
+
+        // Return accessToken to the body.
+        res.status(HttpStatus.Ok_200).send({ accessToken: result.accessToken });
+    } catch {
+        res.sendStatus(HttpStatus.InternalServerError_500);
+    }
+};

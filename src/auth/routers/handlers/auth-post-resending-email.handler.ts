@@ -4,7 +4,7 @@ import { authService } from "../../application/auth.service";
 import { HttpStatus } from "../../../core/types/http-statuses";
 import { createErrorMessage } from "../../../core/middlewares/validation/input-validation-result.middleware";
 
-export const authPostResendingHandler = async (req: Request<{}, {}, Email>, res: Response) => {
+export const authPostResendingEmailHandler = async (req: Request<{}, {}, Email>, res: Response) => {
     try {
         const { email } = req.body;
 

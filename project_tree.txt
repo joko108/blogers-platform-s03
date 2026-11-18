@@ -45,7 +45,7 @@
 │   │   │   ├── auth.router.ts
 │   │   │   ├── handlers
 │   │   │   │   ├── auth-get.handler.ts
-│   │   │   │   └── auth-post.handler.ts
+│   │   │   │   └── auth-post-login.handler.ts
 │   │   │   └── mappers
 │   │   │       └── map-to-me-view-model.utils.ts
 │   │   ├── types

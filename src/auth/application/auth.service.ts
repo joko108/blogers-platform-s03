@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { add } from "date-fns/add";
 import { nodemailerService } from "../adapters/nodemailer.service";
 import { emailExamples } from "../adapters/emailExpamples";
+import {tokensRepository} from "../repositories/tokens.repository";
 
 export const authService = {
     async registerUser(login: string, pass: string, email: string): Promise<string | null> {
@@ -98,14 +99,22 @@ export const authService = {
     async loginUser(
         loginOrEmail: string,
         password: string
-    ): Promise<{ accessToken: string } | null> {
+    ): Promise<{ accessToken: string, refreshToken: string } | null> {
         const user = await this.checkUserCredentials(loginOrEmail, password);
         if (!user) {
             return null;
         }
 
-        const accessToken = await jwtService.createToken(user._id.toString());
-        return { accessToken: accessToken };
+        const userId = user._id.toString();
+
+        // Create access and refresh tokens.
+        const accessToken = await jwtService.createAccessToken(userId);
+        const refreshToken = await jwtService.createRefreshToken(userId, randomUUID());
+
+        // Save refresh token to the DB.
+        await tokensRepository.create(userId, refreshToken);
+
+        return { accessToken, refreshToken };
     },
 
     async checkUserCredentials(
@@ -115,9 +124,61 @@ export const authService = {
         const user = await usersRepository.findByLoginOrEmail(loginOrEmail);
         if (!user) return null;
 
+        // Check email confirmation.
+        if (!user.emailConfirmation.isConfirmed) {
+            return null;
+        }
+
         const isPassCorrect = await bcryptService.checkPassword(password, user.passwordHash);
         if (!isPassCorrect) return null;
 
         return user;
+    },
+
+    // Update tokens.
+    async refreshTokens(
+        refreshToken: string
+    ): Promise<{ accessToken: string, refreshToken: string } | null> {
+
+        // Check validation of JWT refresh token.
+        const payload = await jwtService.verifyRefreshToken(refreshToken);
+        if (!payload) return null;
+
+        // Find token in DB.
+        const tokenRecord = await tokensRepository.findByRefreshToken(refreshToken);
+        if (!tokenRecord) return null;
+
+        // Check whether the token has been revoked.
+        if (tokenRecord.isRevoked) return null;
+
+        // Invalidate the old refresh token.
+        await tokensRepository.revokeToken(refreshToken);
+
+        // Creating new tokens;
+        const userId = payload.userId;
+        const newAccessToken = await jwtService.createAccessToken(userId);
+        const newRefreshToken = await jwtService.createRefreshToken(userId, randomUUID());
+
+        // Save new refresh token to the DB.
+        await tokensRepository.create(userId, newRefreshToken);
+
+        return { accessToken: newAccessToken, refreshToken: newRefreshToken };
+    },
+
+    // Logout.
+    async logout(refreshToken: string): Promise<boolean> {
+
+        // Check validation of JWT token.
+        const payload = await jwtService.verifyRefreshToken(refreshToken);
+        if (!payload) return false;
+
+        // Looking for a token in the DB.
+        const tokenRecord = await tokensRepository.findByRefreshToken(refreshToken);
+        if (!tokenRecord || tokenRecord.isRevoked) {
+            return false;
+        }
+
+        // Invalidate the old token.
+        return await tokensRepository.revokeToken(refreshToken);
     },
 };

@@ -1,4 +1,5 @@
 import express, { Express, Request, Response } from "express";
+import cookieParser from "cookie-parser";
 import { BLOGS_PATH } from "./blogs/constants/blogs.paths";
 import { blogsRouter } from "./blogs/routers/blogs.router";
 import { TESTING_PATH } from "./testing/constants/testing.paths";
@@ -15,6 +16,7 @@ import { commentsRouter } from "./comments/router/comments.router";
 
 export const setupApp = (app: Express) => {
     app.use(express.json());
+    app.use(cookieParser());
 
     // Health-check.
     app.get('/', (_req: Request, res: Response) => {

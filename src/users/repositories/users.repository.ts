@@ -52,7 +52,9 @@ export const usersRepository = {
     },
 
     async updateConfirmationCode(
-        userId: string, newCode: string, newExpirationDate: Date
+        userId: string,
+        newCode: string,
+        newExpirationDate: Date
     ): Promise<boolean> {
         const result = await userCollection.updateOne(
             { _id: new ObjectId(userId) },

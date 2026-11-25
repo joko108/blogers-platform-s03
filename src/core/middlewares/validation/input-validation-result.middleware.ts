@@ -7,10 +7,10 @@ import { HttpStatus } from "../../types/http-statuses";
 export const createErrorMessage = (
     error: ValidationErrorType[]
 ): ValidationErrorDto => {
-    return { errorsMessages: error};
+    return { errorsMessages: error };
 };
 
-// Хелпер, преобразовывающий ошибки express-validatr'а к нужному нам формату.
+// Хелпер, преобразовывающий ошибки express-validator'а к нужному нам формату.
 const formatError = (error: ValidationError): ValidationErrorType => {
     if (error.type === 'field') {
         return { message: error.msg, field: error.path };
@@ -19,7 +19,7 @@ const formatError = (error: ValidationError): ValidationErrorType => {
     return { message: error.msg, field: ''};
 };
 
-// middleware обрабатывает сырые ошибки express-validatr'а
+// middleware обрабатывает сырые ошибки express-validator'а
 // и направляет их в хелпер formatError().
 export const inputValidationResultMiddleware = (
     req: Request,

@@ -12,8 +12,8 @@ import { codeValidation } from "../validation/code.validation";
 import { authPostConfirmationEmailHandler } from "./handlers/auth-post-confirmation-email.handler";
 import { emailForResendingValidation } from "../validation/email-for-resending.validation";
 import { authPostResendingEmailHandler } from "./handlers/auth-post-resending-email.handler";
-import {authPostRefreshTokenHandler} from "./handlers/auth-post-refresh-token.handler";
-import {authPostLogoutHandler} from "./handlers/auth-post-logout.handler";
+import { authPostRefreshTokenHandler } from "./handlers/auth-post-refresh-token.handler";
+import { authPostLogoutHandler } from "./handlers/auth-post-logout.handler";
 
 export const authRouter = Router({});
 

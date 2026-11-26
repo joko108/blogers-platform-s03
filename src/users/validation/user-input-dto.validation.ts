@@ -1,5 +1,5 @@
 import { body } from "express-validator";
-import {usersRepository} from "../repositories/users.repository";
+import { usersRepository } from "../repositories/users.repository";
 
 // Validation of fields received from the client (from POST request).
 export const loginValidation = body('login')

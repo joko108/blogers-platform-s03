@@ -4,9 +4,7 @@ import { ADMIN_PASSWORD, ADMIN_USERNAME } from "../../settings/config";
 
 // Basic Auth: it passed only requests with correct login and password of super-admin.
 export const superAdminGuardMiddleware = (
-    req: Request,
-    res: Response,
-    next: NextFunction
+    req: Request, res: Response, next: NextFunction
 ) => {
     const auth = req.headers['authorization'] as string;  // 'Basic xxxxx'
 

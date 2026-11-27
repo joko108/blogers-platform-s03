@@ -19,6 +19,7 @@ export const usersService = {
             throw new Error('Email already exists');
         }
 
+        // Generate hash of received password.
         const passwordHash = await bcryptService.generateHash(dto.password);
 
         const newUser: IUserDb = {

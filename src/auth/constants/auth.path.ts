@@ -1,5 +1,7 @@
+// Main path.
 export const AUTH_PATH = '/auth';
 
+// Secondary paths.
 export const AUTH_ROUTES = {
     LOGIN: '/login',
     REGISTRATION: '/registration',

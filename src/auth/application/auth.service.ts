@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { add } from "date-fns/add";
 import { nodemailerService } from "../adapters/nodemailer.service";
 import { emailExamples } from "../adapters/emailExpamples";
-import {tokensRepository} from "../repositories/tokens.repository";
+import { tokensRepository } from "../repositories/tokens.repository";
 
 export const authService = {
     async registerUser(login: string, pass: string, email: string): Promise<string | null> {
@@ -135,7 +135,7 @@ export const authService = {
         return user;
     },
 
-    // Update tokens.
+    // Update access and refresh tokens (Refresh Token Rotation).
     async refreshTokens(
         refreshToken: string
     ): Promise<{ accessToken: string, refreshToken: string } | null> {

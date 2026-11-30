@@ -81,7 +81,7 @@ export const authService = {
         const newCode = randomUUID();
         const newExpirationDate = add(new Date(), { hours: 1, minutes: 30 });
 
-        // Update data in DB
+        // Update data in DB.
         await usersRepository.updateConfirmationCode(
             user._id.toString(),
             newCode,

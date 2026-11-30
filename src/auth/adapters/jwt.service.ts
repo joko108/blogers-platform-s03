@@ -12,7 +12,7 @@ export const jwtService = {
         return jwt.sign({ userId, tokenId }, SETTINGS.RT_SECRET, { expiresIn: SETTINGS.RT_TIME });
     },
 
-    // Check access token.
+    // Check Access token.
     async verifyAccessToken(token: string): Promise<{ userId: string } | null> {
         try {
             return jwt.verify(token, SETTINGS.AC_SECRET) as { userId: string };
@@ -22,7 +22,7 @@ export const jwtService = {
         }
     },
 
-    // Check refresh token.
+    // Check Refresh token.
     async verifyRefreshToken(
         toker: string
     ): Promise<{ userId: string, tokenId: string } | null> {

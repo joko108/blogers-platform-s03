@@ -24,10 +24,10 @@ export const jwtService = {
 
     // Check Refresh token.
     async verifyRefreshToken(
-        toker: string
+        token: string
     ): Promise<{ userId: string, tokenId: string } | null> {
         try {
-            return jwt.verify(toker, SETTINGS.RT_SECRET) as { userId: string, tokenId: string };
+            return jwt.verify(token, SETTINGS.RT_SECRET) as { userId: string, tokenId: string };
         } catch (error) {
             console.error('Refresh token verify some error');
             return null;

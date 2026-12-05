@@ -4,14 +4,14 @@ import { authService } from "../../application/auth.service";
 
 export const authPostRefreshTokenHandler = async (req: Request, res: Response) => {
     try {
-        // Extract refreshToken from cookie.
+        // Extracting refreshToken from cookies.
         const refreshToken = req.cookies.refreshToken;
         if (!refreshToken) {
             res.sendStatus(HttpStatus.Unauthorized_401);
             return;
         }
 
-        // Update tokens.
+        // Updating tokens.
         const result = await authService.refreshTokens(refreshToken);
         if (!result) {
             res.sendStatus(HttpStatus.Unauthorized_401);

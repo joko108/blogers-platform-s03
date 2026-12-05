@@ -14,6 +14,9 @@ import { emailForResendingValidation } from "../validation/email-for-resending.v
 import { authPostResendingEmailHandler } from "./handlers/auth-post-resending-email.handler";
 import { authPostRefreshTokenHandler } from "./handlers/auth-post-refresh-token.handler";
 import { authPostLogoutHandler } from "./handlers/auth-post-logout.handler";
+import { getDevicesHandler } from "./handlers/devices/get-devices.handler";
+import { deleteAllDevicesHandler } from "./handlers/devices/delete-all-devices.handler";
+import { deleteDeviceHandler } from "./handlers/devices/delete-device.handler";
 
 export const authRouter = Router({});
 
@@ -26,7 +29,11 @@ authRouter
         authPostLoginHandler
     )
 
-    .get(AUTH_ROUTES.ME, accessTokenGuard, authGetHandler)
+    .get(
+        AUTH_ROUTES.ME,
+        accessTokenGuard,
+        authGetHandler
+    )
 
     .post(
         AUTH_ROUTES.REGISTRATION,
@@ -51,6 +58,12 @@ authRouter
         authPostResendingEmailHandler
     )
 
-    .post(AUTH_ROUTES.REFRESH_TOKEN, authPostRefreshTokenHandler)
+    .post(
+        AUTH_ROUTES.REFRESH_TOKEN,
+        authPostRefreshTokenHandler
+    )
 
-    .post(AUTH_ROUTES.LOGOUT, authPostLogoutHandler);
+    .post(
+        AUTH_ROUTES.LOGOUT,
+        authPostLogoutHandler
+    );

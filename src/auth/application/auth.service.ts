@@ -8,12 +8,16 @@ import { add } from "date-fns/add";
 import { nodemailerService } from "../adapters/nodemailer.service";
 import { emailExamples } from "../adapters/emailExpamples";
 import { tokensRepository } from "../repositories/tokens.repository";
+import { SETTINGS } from "../../settings/config";
+import { TokenDbModel } from "../types/token-db.model";
 
 export const authService = {
     async registerUser(login: string, pass: string, email: string): Promise<string | null> {
+        // Checking existing user.
         const user = await usersRepository.doesExistByLoginOrEmail(login, email);
         if (user) return null;
 
+        // Generating pass hash for new user obj.
         const passwordHash = await bcryptService.generateHash(pass);
 
         const newUser: IUserDb = {
@@ -32,6 +36,7 @@ export const authService = {
         };
         const userId = await usersRepository.create(newUser);
 
+        // Sending letter to new user for confirmation his email.
         nodemailerService.sendEmail(
             newUser.email,
             newUser.emailConfirmation.confirmationCode,
@@ -42,7 +47,6 @@ export const authService = {
     },
 
     async confirmEmail(code: string): Promise<{ success: boolean; error?: string }> {
-
         // Find user by code.
         const user = await usersRepository.findByConfirmationCode(code);
         if (!user) {
@@ -65,7 +69,6 @@ export const authService = {
     },
 
     async resendConfirmationEmail(email: string): Promise<{ success: boolean, error?: string }> {
-
         // Find user by email.
         const user = await usersRepository.findByEmail(email);
         if (!user) {
@@ -88,7 +91,7 @@ export const authService = {
             newExpirationDate,
         );
 
-        // Send the new mail (async).
+        // Sending the new latter (async).
         nodemailerService
             .sendEmail(email, newCode, emailExamples.registrationEmail)
             .catch((er) => console.error('Error in send email', er));
@@ -98,8 +101,11 @@ export const authService = {
 
     async loginUser(
         loginOrEmail: string,
-        password: string
+        password: string,
+        ip: string,
+        userAgent: string,
     ): Promise<{ accessToken: string, refreshToken: string } | null> {
+        // Checking the credentials.
         const user = await this.checkUserCredentials(loginOrEmail, password);
         if (!user) {
             return null;
@@ -107,16 +113,35 @@ export const authService = {
 
         const userId = user._id.toString();
 
-        // Create access and refresh tokens.
-        const accessToken = await jwtService.createAccessToken(userId);
-        const refreshToken = await jwtService.createRefreshToken(userId, randomUUID());
+        // Generating device id (UUID for device).
+        const deviceId = randomUUID();
 
-        // Save refresh token to the DB.
-        await tokensRepository.create(userId, refreshToken);
+        // Creating access and refresh tokens.
+        const accessToken = await jwtService.createAccessToken(userId);
+        const refreshToken = await jwtService.createRefreshToken(userId, deviceId);
+
+        // Calculating expiration date of refresh token.
+        const expireAt = new Date(Date.now() + SETTINGS.RT_TIME * 1000);
+
+        // Creating device obj for DB.
+        const device: TokenDbModel = {
+            userId,
+            deviceId,
+            refreshToken,
+            ip,
+            title: userAgent || 'Unknown device',
+            issuedAt: new Date(),
+            expireAt,
+            lastActiveDate: new Date(),
+        };
+
+        // Saving the refresh token to the DB.
+        await tokensRepository.create(device);
 
         return { accessToken, refreshToken };
     },
 
+    // Checking user credentials and password hash for user login.
     async checkUserCredentials(
         loginOrEmail: string,
         password: string
@@ -124,61 +149,78 @@ export const authService = {
         const user = await usersRepository.findByLoginOrEmail(loginOrEmail);
         if (!user) return null;
 
-        // Check email confirmation.
+        // Checking the email confirmation.
         if (!user.emailConfirmation.isConfirmed) {
             return null;
         }
 
+        // Checking the pass.
         const isPassCorrect = await bcryptService.checkPassword(password, user.passwordHash);
         if (!isPassCorrect) return null;
 
         return user;
     },
 
-    // Update access and refresh tokens (Refresh Token Rotation).
+    // Updating access and refresh tokens (Refresh Token Rotation).
     async refreshTokens(
         refreshToken: string
     ): Promise<{ accessToken: string, refreshToken: string } | null> {
 
-        // Check validation of JWT refresh token.
+        // Checking validation of JWT refresh token.
         const payload = await jwtService.verifyRefreshToken(refreshToken);
         if (!payload) return null;
 
-        // Find token in DB.
-        const tokenRecord = await tokensRepository.findByRefreshToken(refreshToken);
-        if (!tokenRecord) return null;
+        // Finding device in DB.
+        const device = await tokensRepository.findByRefreshToken(refreshToken);
+        if (!device) return null;
 
-        // Check whether the token has been revoked.
-        if (tokenRecord.isRevoked) return null;
-
-        // Invalidate the old refresh token.
-        await tokensRepository.revokeToken(refreshToken);
+        // Extracting deviceId from payload.
+        const { userId, deviceId } = payload;
 
         // Creating new tokens;
-        const userId = payload.userId;
         const newAccessToken = await jwtService.createAccessToken(userId);
-        const newRefreshToken = await jwtService.createRefreshToken(userId, randomUUID());
+        const newRefreshToken = await jwtService.createRefreshToken(userId, deviceId);
 
-        // Save new refresh token to the DB.
-        await tokensRepository.create(userId, newRefreshToken);
+        // Calculate a new expiration date.
+        const newExpireAt = new Date(Date.now() + SETTINGS.RT_TIME * 1000);
+
+        // Updating existing record in DB (not creating new record).
+        await tokensRepository.updateToken(deviceId, newRefreshToken, newExpireAt);
 
         return { accessToken: newAccessToken, refreshToken: newRefreshToken };
     },
 
     // Logout.
     async logout(refreshToken: string): Promise<boolean> {
-
-        // Check validation of JWT token.
+        // Checking validation of JWT token.
         const payload = await jwtService.verifyRefreshToken(refreshToken);
         if (!payload) return false;
 
         // Looking for a token in the DB.
-        const tokenRecord = await tokensRepository.findByRefreshToken(refreshToken);
-        if (!tokenRecord || tokenRecord.isRevoked) {
-            return false;
-        }
+        const device = await tokensRepository.findByRefreshToken(refreshToken);
+        if (!device) return false;
 
-        // Invalidate the old token.
-        return await tokensRepository.revokeToken(refreshToken);
+        // Deleting the device from the DB.
+        return await tokensRepository.deleteByDeviceId(device.deviceId);
+    },
+
+    // Deleting all user devices expect current one.
+    async deleteAllDevicesExpectCurrent(
+        userId: string, currentDeviceId: string
+    ): Promise<number> {
+        return await tokensRepository.deleteAllExceptCurrent(userId, currentDeviceId);
+    },
+
+    // Deleting only one device.
+    async deleteDevice(
+        deviceId: string, userId: string
+    ): Promise<{ success: boolean, error?: string }> {
+        const device = await tokensRepository.findByDeviceId(deviceId);
+        if (!device) return { success: false, error: 'Device not found' };
+        // Checking that the device belongs to the current user.
+        if (device.userId !== userId) return { success: false, error: 'Forbidden' };
+
+        await tokensRepository.deleteByDeviceId(deviceId);
+        return { success: true };
     },
 };

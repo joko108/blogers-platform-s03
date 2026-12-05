@@ -8,8 +8,8 @@ export const jwtService = {
     },
 
     // Create Refresh token.
-    async createRefreshToken(userId: string, tokenId: string): Promise<string> {
-        return jwt.sign({ userId, tokenId }, SETTINGS.RT_SECRET, { expiresIn: SETTINGS.RT_TIME });
+    async createRefreshToken(userId: string, deviceId: string): Promise<string> {
+        return jwt.sign({ userId, deviceId }, SETTINGS.RT_SECRET, { expiresIn: SETTINGS.RT_TIME });
     },
 
     // Check Access token.
@@ -25,9 +25,9 @@ export const jwtService = {
     // Check Refresh token.
     async verifyRefreshToken(
         token: string
-    ): Promise<{ userId: string, tokenId: string } | null> {
+    ): Promise<{ userId: string, deviceId: string } | null> {
         try {
-            return jwt.verify(token, SETTINGS.RT_SECRET) as { userId: string, tokenId: string };
+            return jwt.verify(token, SETTINGS.RT_SECRET) as { userId: string, deviceId: string };
         } catch (error) {
             console.error('Refresh token verify some error');
             return null;

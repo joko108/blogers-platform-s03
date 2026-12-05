@@ -13,8 +13,12 @@ import { AUTH_PATH } from "./auth/constants/auth.path";
 import { authRouter } from "./auth/routers/auth.router";
 import { COMMENTS_PATH } from "./comments/constants/comments.paths";
 import { commentsRouter } from "./comments/router/comments.router";
+import { SECURITY_PATH } from "./auth/constants/security.path";
+import { securityRouter } from "./auth/routers/security.router";
 
 export const setupApp = (app: Express) => {
+    app.set('trust proxy', true);
+
     app.use(express.json());
     app.use(cookieParser());
 
@@ -23,12 +27,13 @@ export const setupApp = (app: Express) => {
         res.status(HttpStatus.Ok_200).send('Server is up!');
     });
 
-    // Every module connect to own base endpoint.
+    // Every module connect to own main endpoint.
     app.use(BLOGS_PATH, blogsRouter);
     app.use(POSTS_PATH, postsRouter);
     app.use(USERS_PATH, usersRouter);
     app.use(COMMENTS_PATH, commentsRouter);
     app.use(AUTH_PATH, authRouter);
+    app.use(SECURITY_PATH, securityRouter);
 
     app.use(TESTING_PATH, testingRouter);
 };

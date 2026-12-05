@@ -8,9 +8,12 @@ export const authPostLoginHandler = async (
     res: Response
 ) => {
     try {
+        // Extracting the necessary data fot the service.
         const { loginOrEmail, password } = req.body;
+        const ip = req.ip || 'unknown';
+        const userAgent = req.headers['user-agent'] || 'Unknown device';
 
-        const result = await authService.loginUser(loginOrEmail, password);
+        const result = await authService.loginUser(loginOrEmail, password, ip, userAgent);
         if (!result) return res.sendStatus(HttpStatus.Unauthorized_401);
 
         // Sending refreshToken to the cookie.

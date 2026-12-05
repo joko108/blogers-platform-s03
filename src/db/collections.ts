@@ -3,7 +3,7 @@ import { Blog } from "../blogs/types/blog";
 import { Post } from "../posts/types/post";
 import { Comment } from "../comments/types/comment";
 import { IUserDb } from "../users/types/i-user-db";
-import { TokenDbModel } from "../auth/types/tokenDbModel";
+import { TokenDbModel } from "../auth/types/token-db.model";
 
 // Names of the collections.
 export const BLOG_COLLECTION_NAME = 'blogs';

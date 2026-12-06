@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { AuthAttributes } from "../../application/dto/auth-attributes";
 import { authService } from "../../application/auth.service";
 import { HttpStatus } from "../../../core/types/http-statuses";
+import { SETTINGS } from "../../../settings/config";
 
 export const authPostLoginHandler = async (
     req: Request<{}, {}, AuthAttributes>,
@@ -21,7 +22,7 @@ export const authPostLoginHandler = async (
             httpOnly: true,
             secure: true,
             sameSite: 'strict',
-            maxAge: 20 * 1000, // 20 seconds
+            maxAge: SETTINGS.RT_TIME * 1000, // 20 seconds
         });
 
         // Return accessToken to the body.

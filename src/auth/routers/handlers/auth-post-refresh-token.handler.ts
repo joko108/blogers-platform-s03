@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { HttpStatus } from "../../../core/types/http-statuses";
 import { authService } from "../../application/auth.service";
+import { SETTINGS } from "../../../settings/config";
 
 export const authPostRefreshTokenHandler = async (req: Request, res: Response) => {
     try {
@@ -23,7 +24,7 @@ export const authPostRefreshTokenHandler = async (req: Request, res: Response) =
             httpOnly: true,
             secure: true,
             sameSite: 'strict',
-            maxAge: 20 * 1000, // 20 second
+            maxAge: SETTINGS.RT_TIME * 1000, // 20 second
         });
 
         // Return accessToken to the body.

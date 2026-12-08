@@ -14,12 +14,14 @@ import { emailForResendingValidation } from "../validation/email-for-resending.v
 import { authPostResendingEmailHandler } from "./handlers/auth-post-resending-email.handler";
 import { authPostRefreshTokenHandler } from "./handlers/auth-post-refresh-token.handler";
 import { authPostLogoutHandler } from "./handlers/auth-post-logout.handler";
+import { rateLimitMiddleware } from "../../core/middlewares/rate-limit.middleware";
 
 export const authRouter = Router({});
 
 authRouter
     .post(
         AUTH_ROUTES.LOGIN,
+        rateLimitMiddleware,
         passwordValidation,
         loginOrEmailValidation,
         inputValidationResultMiddleware,
@@ -34,6 +36,7 @@ authRouter
 
     .post(
         AUTH_ROUTES.REGISTRATION,
+        rateLimitMiddleware,
         passwordValidation,
         loginValidation,
         emailValidation,
@@ -43,6 +46,7 @@ authRouter
 
     .post(
         AUTH_ROUTES.REGISTRATION_CONFIRMATION,
+        rateLimitMiddleware,
         codeValidation,
         inputValidationResultMiddleware,
         authPostConfirmationEmailHandler
@@ -50,6 +54,7 @@ authRouter
 
     .post(
         AUTH_ROUTES.REGISTRATION_EMAIL_RESENDING,
+        rateLimitMiddleware,
         emailForResendingValidation,
         inputValidationResultMiddleware,
         authPostResendingEmailHandler

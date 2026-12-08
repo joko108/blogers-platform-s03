@@ -8,7 +8,7 @@ export const getDevicesHandler = async (req: Request, res: Response) => {
         const userId = req.user!.id;
         const devices = await tokensRepository.findActiveByUserId(userId);
 
-        // Creating massive of devices.
+        // Creating array of devices.
         const output = devices.map(mapToDeviceViewModel);
 
         res.status(HttpStatus.Ok_200).send(output);

@@ -2,17 +2,17 @@ import jwt from 'jsonwebtoken';
 import { SETTINGS } from "../../settings/config";
 
 export const jwtService = {
-    // Create Access token.
+    // Creating Access token.
     async createAccessToken(userId: string): Promise<string> {
         return jwt.sign({ userId }, SETTINGS.AC_SECRET, { expiresIn: SETTINGS.AC_TIME });
     },
 
-    // Create Refresh token.
+    // Creating Refresh token.
     async createRefreshToken(userId: string, deviceId: string): Promise<string> {
         return jwt.sign({ userId, deviceId }, SETTINGS.RT_SECRET, { expiresIn: SETTINGS.RT_TIME });
     },
 
-    // Check Access token.
+    // Checking Access token.
     async verifyAccessToken(token: string): Promise<{ userId: string } | null> {
         try {
             return jwt.verify(token, SETTINGS.AC_SECRET) as { userId: string };
@@ -22,7 +22,7 @@ export const jwtService = {
         }
     },
 
-    // Check Refresh token.
+    // Checking Refresh token.
     async verifyRefreshToken(
         token: string
     ): Promise<{ userId: string, deviceId: string } | null> {

@@ -18,7 +18,7 @@ export const accessTokenGuard = async (req: Request, res: Response, next: NextFu
     if (payload) {
         const { userId } = payload;
 
-        // Create new property in Request's type - 'user', to extract userId and use it later.
+        // Create new property in Request's type - 'user' to extract userId and use it later.
         req.user = { id: userId } as IdType;
         return next();
     }

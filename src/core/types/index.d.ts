@@ -1,6 +1,6 @@
 import { IdType } from "./id";
 
-// Creating user property to Request.
+// Creating 'user' property for Request.
 declare global {
     declare namespace Express {
         export interface Request {

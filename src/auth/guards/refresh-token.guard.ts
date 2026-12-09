@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { HttpStatus } from "../../core/types/http-statuses";
-import {jwtService} from "../adapters/jwt.service";
-import {tokensRepository} from "../repositories/tokens.repository";
+import { jwtService } from "../adapters/jwt.service";
+import { tokensRepository } from "../repositories/tokens.repository";
 
 export const refreshTokenGuard = async (req: Request, res: Response, next: NextFunction) => {
     try {

@@ -1,6 +1,6 @@
-import {Request, Response} from "express";
-import {HttpStatus} from "../../../../core/types/http-statuses";
-import {authService} from "../../../application/auth.service";
+import { Request, Response } from "express";
+import { HttpStatus } from "../../../../core/types/http-statuses";
+import { authService } from "../../../application/auth.service";
 
 export const deleteDeviceHandler = async (
     req: Request<{ deviceId: string }>,

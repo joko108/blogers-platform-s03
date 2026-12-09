@@ -13,11 +13,11 @@ import { TokenDbModel } from "../types/token-db.model";
 
 export const authService = {
     async registerUser(login: string, pass: string, email: string): Promise<string | null> {
-        // Checking existing user.
+        // Checking existing user's credentials.
         const user = await usersRepository.doesExistByLoginOrEmail(login, email);
         if (user) return null;
 
-        // Generating pass hash for new user obj.
+        // Generating password hash for new user obj.
         const passwordHash = await bcryptService.generateHash(pass);
 
         const newUser: IUserDb = {
@@ -36,7 +36,7 @@ export const authService = {
         };
         const userId = await usersRepository.create(newUser);
 
-        // Sending letter to new user for confirmation his email.
+        // Sending letter to new user to confirmation his email.
         nodemailerService.sendEmail(
             newUser.email,
             newUser.emailConfirmation.confirmationCode,
@@ -47,18 +47,18 @@ export const authService = {
     },
 
     async confirmEmail(code: string): Promise<{ success: boolean; error?: string }> {
-        // Find user by code.
+        // Finding user by confirmation code.
         const user = await usersRepository.findByConfirmationCode(code);
         if (!user) {
             return { success: false, error: 'Incorrect code' };
         }
 
-        // If the email is confirmed, no need to confirm it again.
+        // If email is confirmed, no need to confirm it again.
         if (user.emailConfirmation.isConfirmed) {
             return { success: false, error: 'Email already confirmed' };
         }
 
-        // Check the expiration date of code.
+        // Checking the expiration date of code.
         if (user.emailConfirmation.expirationDate < new Date()) {
             return { success: false, error: 'Confirmation code is expired' };
         }
@@ -69,7 +69,7 @@ export const authService = {
     },
 
     async resendConfirmationEmail(email: string): Promise<{ success: boolean, error?: string }> {
-        // Find user by email.
+        // Finding user by email.
         const user = await usersRepository.findByEmail(email);
         if (!user) {
             return { success: false, error: 'Incorrect email' };
@@ -84,7 +84,7 @@ export const authService = {
         const newCode = randomUUID();
         const newExpirationDate = add(new Date(), { hours: 1, minutes: 30 });
 
-        // Update data in DB.
+        // Updating data in DB.
         await usersRepository.updateConfirmationCode(
             user._id.toString(),
             newCode,
@@ -154,7 +154,7 @@ export const authService = {
             return null;
         }
 
-        // Checking the pass.
+        // Checking the password.
         const isPassCorrect = await bcryptService.checkPassword(password, user.passwordHash);
         if (!isPassCorrect) return null;
 
@@ -170,9 +170,9 @@ export const authService = {
         const payload = await jwtService.verifyRefreshToken(refreshToken);
         if (!payload) return null;
 
-        // Finding device in DB.
-        const device = await tokensRepository.findByRefreshToken(refreshToken);
-        if (!device) return null;
+        // Looking for a device in the DB.
+        const isTokenExists = await tokensRepository.findByRefreshToken(refreshToken);
+        if (!isTokenExists) return null;
 
         // Extracting deviceId from payload.
         const { userId, deviceId } = payload;
@@ -184,7 +184,7 @@ export const authService = {
         // Calculate a new expiration date.
         const newExpireAt = new Date(Date.now() + SETTINGS.RT_TIME * 1000);
 
-        // Updating existing record in DB (not creating new record).
+        // Updating existing record in the DB (not creating new record).
         await tokensRepository.updateToken(deviceId, newRefreshToken, newExpireAt);
 
         return { accessToken: newAccessToken, refreshToken: newRefreshToken };

@@ -7,5 +7,9 @@ export type IUserDb = {
         confirmationCode: string;
         expirationDate: Date;
         isConfirmed: boolean;
+    };
+    passwordRecovery: {
+        recoveryCode: string;
+        expirationDate: Date;
     }
 };

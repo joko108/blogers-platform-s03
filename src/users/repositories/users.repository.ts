@@ -66,5 +66,36 @@ export const usersRepository = {
             }
         );
         return result.modifiedCount === 1;
-    }
+    },
+
+    async updateRecoveryCode(
+        userId: string,
+        recoveryCode: string,
+        expirationDate: Date
+    ): Promise<boolean> {
+        const result = await userCollection.updateOne(
+            { _id: new ObjectId(userId) },
+            {
+                $set: {
+                    "passwordRecovery.recoveryCode": recoveryCode,
+                    "passwordRecovery.expirationDate": expirationDate,
+                },
+            }
+        );
+        return result.modifiedCount === 1;
+    },
+
+    async findByRecoveryCode(code: string): Promise<WithId<IUserDb> | null> {
+        return await userCollection.findOne({ "passwordRecovery.recoveryCode": code });
+    },
+
+    async updatePassword(userId: string, password: string): Promise<boolean> {
+        const isUpdated = await userCollection.updateOne(
+            { _id: new ObjectId(userId) },
+            {
+                $set: { passwordHash: password },
+            },
+        );
+        return isUpdated.modifiedCount === 1;
+    },
 };

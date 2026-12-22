@@ -10,4 +10,6 @@ export const AUTH_ROUTES = {
     ME: '/me',
     REFRESH_TOKEN: '/refresh-token',
     LOGOUT: '/logout',
+    PASSWORD_RECOVERY: '/password-recovery',
+    NEW_PASSWORD: '/new-password'
 } as const;

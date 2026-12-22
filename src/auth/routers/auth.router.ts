@@ -15,6 +15,10 @@ import { authPostResendingEmailHandler } from "./handlers/auth-post-resending-em
 import { authPostRefreshTokenHandler } from "./handlers/auth-post-refresh-token.handler";
 import { authPostLogoutHandler } from "./handlers/auth-post-logout.handler";
 import { rateLimitMiddleware } from "../../core/middlewares/rate-limit.middleware";
+import { authRecoveryPasswordHandler } from "./handlers/auth-recovery-password.handler";
+import { recoveryCodeValidation } from "../validation/recovery-code.validation";
+import { authNewPasswordHandler } from "./handlers/auth-new-password.handler";
+import { newPasswordValidation } from "../validation/new-password-input-dto.validation";
 
 export const authRouter = Router({});
 
@@ -68,4 +72,21 @@ authRouter
     .post(
         AUTH_ROUTES.LOGOUT,
         authPostLogoutHandler
-    );
+    )
+
+    .post(
+        AUTH_ROUTES.PASSWORD_RECOVERY,
+        rateLimitMiddleware,
+        emailForResendingValidation,
+        inputValidationResultMiddleware,
+        authRecoveryPasswordHandler
+    )
+
+    .post(
+        AUTH_ROUTES.NEW_PASSWORD,
+        rateLimitMiddleware,
+        newPasswordValidation,
+        recoveryCodeValidation,
+        inputValidationResultMiddleware,
+        authNewPasswordHandler
+    )

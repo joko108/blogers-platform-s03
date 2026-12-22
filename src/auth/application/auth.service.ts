@@ -27,11 +27,12 @@ export const authService = {
             createdAt: new Date(),
             emailConfirmation: {
                 confirmationCode: randomUUID(),
-                expirationDate: add(new Date(), {
-                    hours: 1,
-                    minutes: 30,
-                }),
+                expirationDate: add(new Date(), { hours: 1, minutes: 30 }),
                 isConfirmed: false,
+            },
+            passwordRecovery: {
+                recoveryCode: '',
+                expirationDate: new Date(),
             },
         };
         const userId = await usersRepository.create(newUser);
@@ -55,7 +56,7 @@ export const authService = {
 
         // If email is confirmed, no need to confirm it again.
         if (user.emailConfirmation.isConfirmed) {
-            return { success: false, error: 'Email already confirmed' };
+            return { success: false, error: 'Email is already confirmed' };
         }
 
         // Checking the expiration date of code.
@@ -221,6 +222,50 @@ export const authService = {
         if (device.userId !== userId) return { success: false, error: 'Forbidden' };
 
         await tokensRepository.deleteByDeviceId(deviceId);
+        return { success: true };
+    },
+
+    // Password recovery.
+    async passwordRecovery(email: string): Promise<boolean> {
+        const user = await usersRepository.findByEmail(email);
+        if (!user) return false;
+
+        const recoveryCode = randomUUID();
+        const expirationDate = add(new Date(), { hours: 1, minutes: 30 });
+
+        const isUpdated = await usersRepository.updateRecoveryCode(
+            user._id.toString(),
+            recoveryCode,
+            expirationDate
+        );
+
+        if (!isUpdated) return false;
+
+        nodemailerService.sendRecoveryCode(
+            email,
+            recoveryCode,
+            emailExamples.passwordRecoveryEmail,
+        ).catch((er) => console.error('Error in send email', er));
+
+        return true;
+    },
+
+    // Change password.
+    async newPassword(
+        newPassword: string, recoveryCode: string
+    ): Promise<{ success: boolean, error?: string}> {
+        const user = await usersRepository.findByRecoveryCode(recoveryCode);
+        if (!user) {
+            return { success: false, error: 'Invalid recovery code' };
+        }
+
+        if (user.passwordRecovery.expirationDate < new Date()) {
+            return { success: false, error: 'Recovery code is expired' };
+        }
+
+        const passwordHash = await bcryptService.generateHash(newPassword);
+        await usersRepository.updatePassword(user._id.toString(), passwordHash);
+
         return { success: true };
     },
 };

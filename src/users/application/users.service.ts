@@ -32,6 +32,10 @@ export const usersService = {
                 expirationDate: new Date(),
                 isConfirmed: true,
             },
+            passwordRecovery: {
+                recoveryCode: '',
+                expirationDate: new Date(),
+            },
         };
 
         return await usersRepository.create(newUser);

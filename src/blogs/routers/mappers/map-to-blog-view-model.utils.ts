@@ -1,10 +1,8 @@
-import { WithId } from "mongodb";
-import { Blog } from "../../types/blog";
-import { BlogViewModel } from "../../types/blog-view-model";
+import { BlogViewModel } from '../../types/blog-view-model';
+import { BlogDocument } from "../../types/blog.schema";
 
 // Transform document of blog from database to view-model for the answer via API.
-// _id (ObjectId) -> string id, return only necessary fields to client.
-export const mapToBlogViewModelUtils = (blog: WithId<Blog>): BlogViewModel => {
+export const mapToBlogViewModelUtils = (blog: BlogDocument): BlogViewModel => {
     return {
         id: blog._id.toString(),
         name: blog.name,

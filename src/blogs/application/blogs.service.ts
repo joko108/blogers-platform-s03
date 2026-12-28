@@ -1,18 +1,18 @@
 import { blogsRepository } from "../repositories/blogs.repository";
 import { BlogQueryInput } from "../routers/input/blog-query.input";
-import { WithId } from "mongodb";
-import { Blog } from "../types/blog";
+import { BlogDocument } from "../types/blog.schema";
 import { BlogsAttributes } from "./dtos/blogs-attributes";
 import { DeleteResult, UpdateResult } from "../../core/types/update.delete.result";
+import { Blog } from "../types/blog";
 
 export const blogsService = {
     async findMany(
         queryDto: BlogQueryInput
-    ): Promise<{ items: WithId<Blog>[]; totalCount: number }> {
+    ): Promise<{ items:BlogDocument[]; totalCount: number }> {
         return blogsRepository.findMany(queryDto);
     },
 
-    async findById(id: string): Promise<WithId<Blog> | null> {
+    async findById(id: string): Promise<BlogDocument | null> {
         return blogsRepository.findById(id);
     },
 

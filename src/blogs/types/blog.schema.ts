@@ -1,7 +1,7 @@
 import { Schema, model, HydratedDocument } from "mongoose"
 import { Blog } from "./blog";
 
-const BlogSchema = new Schema({
+const BlogSchema = new Schema<Blog>({
     name: {
         type: String,
         required: true,

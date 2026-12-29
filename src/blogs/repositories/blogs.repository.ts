@@ -45,7 +45,7 @@ export class BlogsRepository {
         return createdBlog._id.toString();
     }
 
-    // Accept the domain document without 'createdAt', the mapper from handler adds it.
+    // Accept the domain document without 'createdAt', the mapper in handler adds it.
     // Return 'true' if blog is found and update, else 'false'.
     async update(
         id: string,

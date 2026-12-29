@@ -8,7 +8,7 @@ import { Blog } from "../types/blog";
 export const blogsService = {
     async findMany(
         queryDto: BlogQueryInput
-    ): Promise<{ items:BlogDocument[]; totalCount: number }> {
+    ): Promise<{ items: BlogDocument[]; totalCount: number }> {
         return blogsRepository.findMany(queryDto);
     },
 

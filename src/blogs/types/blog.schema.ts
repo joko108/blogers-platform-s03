@@ -16,7 +16,7 @@ const BlogSchema = new Schema<Blog>({
     },
     createdAt: {
         type: Date,
-        default: Date.now(),
+        default: Date.now,
     },
     isMembership: {
         type: Boolean,

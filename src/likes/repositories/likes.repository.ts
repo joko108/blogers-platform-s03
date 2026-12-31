@@ -1,6 +1,5 @@
-import { LikeDocument, LikeModel } from "../types/like.schema";
+import { LikeDocument, LikeModel, LikeType } from "../types/like.schema";
 import { LikeStatus } from "../types/like-status";
-import { LikeDbModel } from "../types/like-db.model";
 
 export class LikesRepository {
     constructor(
@@ -16,7 +15,7 @@ export class LikesRepository {
     async createLike(
         authorId: string, parentId: string, status: LikeStatus
     ): Promise<string> {
-        const newLike: LikeDbModel = {
+        const newLike: LikeType = {
             createdAt: new Date(),
             authorId,
             parentId,

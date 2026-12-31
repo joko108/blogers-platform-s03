@@ -1,11 +1,11 @@
 import { CommentAttributes } from "./dto/comment.attributes";
-import { Comment } from "../types/comment";
 import { commentsRepository } from "../repositories/comments.repository";
 import { DeleteResult, UpdateResult } from "../../core/types/update.delete.result";
+import { CommentType } from "../types/comment.schema";
 
 export const commentsService = {
     async create(dto: CommentAttributes, postId: string, userId: string, userLogin: string): Promise<string> {
-        const newComment: Comment = {
+        const newComment: Omit<CommentType, 'likesCount' | 'dislikesCount'> = {
             postId,
             content: dto.content,
             userId: userId,

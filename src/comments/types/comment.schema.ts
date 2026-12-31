@@ -1,7 +1,6 @@
-import { Schema, model, HydratedDocument } from "mongoose";
-import { Comment } from "./comment";
+import { Schema, model, HydratedDocument, InferSchemaType } from "mongoose";
 
-const CommentSchema = new Schema<Comment>({
+const CommentSchema = new Schema({
     postId: { type: String, required: true },
     content: { type: String, required: true },
     userId: { type: String, required: true },
@@ -11,5 +10,6 @@ const CommentSchema = new Schema<Comment>({
     dislikesCount: { type: Number, required: true, default: 0 },
 });
 
-export type CommentDocument = HydratedDocument<Comment>;
-export const CommentModel = model<Comment>('Comment', CommentSchema);
+export type CommentType = InferSchemaType<typeof CommentSchema>;
+export type CommentDocument = HydratedDocument<CommentType>;
+export const CommentModel = model<CommentType>('Comment', CommentSchema);

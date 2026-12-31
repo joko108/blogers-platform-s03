@@ -1,6 +1,5 @@
-import { Comment } from "../types/comment";
 import { CommentAttributes } from "../application/dto/comment.attributes";
-import { CommentDocument, CommentModel } from "../types/comment.schema";
+import { CommentDocument, CommentModel, CommentType } from "../types/comment.schema";
 
 export class CommentsRepository {
     constructor(
@@ -13,7 +12,7 @@ export class CommentsRepository {
     }
 
     // Creating new comment.
-    async create(newComment: Comment): Promise<string> {
+    async create(newComment: Omit<CommentType, 'likesCount' | 'dislikesCount'>): Promise<string> {
         const createdComment = await this.commentModel.create(newComment);
         return createdComment._id.toString();
     }
@@ -35,11 +34,11 @@ export class CommentsRepository {
 
     // Updating like/dislike counters.
     async updateLikeCount(
-        id: string, likeCount: number, dislikeCount: number
+        id: string, likesCount: number, dislikesCount: number
     ): Promise<boolean> {
         const result = await this.commentModel.updateOne(
             { _id: id },
-            { set: { likeCount, dislikeCount } },
+            { $set: { likesCount, dislikesCount } },
         );
         return result.modifiedCount > 0;
     }

@@ -1,8 +1,7 @@
-import { Schema, model, HydratedDocument } from "mongoose";
+import { Schema, model, HydratedDocument, InferSchemaType } from "mongoose";
 import { LikeStatus } from "./like-status";
-import { LikeDbModel } from "./like-db.model";
 
-const LikeSchema = new Schema<LikeDbModel>({
+const LikeSchema = new Schema({
     createdAt: { type: Date, required: true, default: Date.now },
     status: {
         type: String,
@@ -17,5 +16,6 @@ const LikeSchema = new Schema<LikeDbModel>({
 // He can't like/dislike twice to one comment.
 LikeSchema.index({ authorId: 1, parentId: 1 }, { unique: true });
 
-export type LikeDocument = HydratedDocument<LikeDbModel>;
-export const LikeModel = model<LikeDbModel>('Like', LikeSchema);
+export type LikeType = InferSchemaType<typeof LikeSchema>
+export type LikeDocument = HydratedDocument<LikeType>;
+export const LikeModel = model<LikeType>('Like', LikeSchema);

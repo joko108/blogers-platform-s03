@@ -13,7 +13,7 @@ const bootstrap = async () => {
     // Connect to database before start server.
     await Promise.all([
         runDB(SETTINGS.MONGO_URL),
-        runMongoose(),
+        runMongoose(SETTINGS.MONGO_URL),
     ]);
 
     app.listen(PORT, () => {

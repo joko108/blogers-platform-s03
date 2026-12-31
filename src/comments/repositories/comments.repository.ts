@@ -1,24 +1,48 @@
 import { Comment } from "../types/comment";
-import { commentsCollection } from "../../db/collections";
 import { CommentAttributes } from "../application/dto/comment.attributes";
-import { ObjectId } from "mongodb";
+import { CommentDocument, CommentModel } from "../types/comment.schema";
 
-export const commentsRepository = {
+export class CommentsRepository {
+    constructor(
+        private commentModel: typeof CommentModel
+    ) {}
+
+    // Finding comment.
+    async findById(id: string): Promise<CommentDocument | null> {
+        return this.commentModel.findById(id).exec()
+    }
+
+    // Creating new comment.
     async create(newComment: Comment): Promise<string> {
-        const insertResult = await commentsCollection.insertOne(newComment);
-        return insertResult.insertedId.toString();
-    },
+        const createdComment = await this.commentModel.create(newComment);
+        return createdComment._id.toString();
+    }
 
+    // Updating comment (only content).
     async update(id: string, dto: CommentAttributes): Promise<boolean> {
-        const isUpdated = await commentsCollection.updateOne(
-            { _id: new ObjectId(id) },
+        const result = await this.commentModel.updateOne(
+            { _id: id },
             { $set: dto },
         );
-        return isUpdated.matchedCount > 0;
-    },
-
-    async delete(id: string): Promise<boolean> {
-        const isDeleted = await commentsCollection.deleteOne({ _id: new ObjectId(id) });
-        return isDeleted.deletedCount > 0;
+        return result.modifiedCount > 0;
     }
-};
+
+    // Deleting comment.
+    async delete(id: string): Promise<boolean> {
+        const result = await this.commentModel.deleteOne({ _id: id });
+        return result.deletedCount > 0;
+    }
+
+    // Updating like/dislike counters.
+    async updateLikeCount(
+        id: string, likeCount: number, dislikeCount: number
+    ): Promise<boolean> {
+        const result = await this.commentModel.updateOne(
+            { _id: id },
+            { set: { likeCount, dislikeCount } },
+        );
+        return result.modifiedCount > 0;
+    }
+}
+
+export const commentsRepository = new CommentsRepository(CommentModel);

@@ -1,32 +1,37 @@
 import { CommentsQueryInput } from "../router/input/comments-query.input";
-import { ObjectId, WithId } from "mongodb";
-import { Comment } from "../types/comment";
-import { commentsCollection } from "../../db/collections";
+import { CommentDocument, CommentModel } from "../types/comment.schema";
 
-export const commentsQueryRepository = {
+export class CommentsQueryRepository {
+    constructor(
+        private commentModel: typeof CommentModel
+    ) {}
+
+    // Finding many comments by postId.
     async findManyByPostId(
         postId: string,
         queryDto: CommentsQueryInput
-    ): Promise<{ items: WithId<Comment>[], totalCount: number }> {
+    ): Promise<{ items: CommentDocument[], totalCount: number }> {
         const { pageNumber, pageSize, sortBy, sortDirection } = queryDto;
-
         const skip = (pageNumber - 1) * pageSize;
 
         const filter = { postId };
 
-        const items = await commentsCollection
+        const items = await this.commentModel
             .find(filter)
             .sort({ [sortBy]: sortDirection })
             .skip(skip)
             .limit(pageSize)
-            .toArray();
+            .exec();
 
-        const totalCount = await commentsCollection.countDocuments(filter);
+        const totalCount = await this.commentModel.countDocuments(filter);
 
         return { items, totalCount };
-    },
+    }
 
-    async findById(id: string): Promise<WithId<Comment> | null> {
-        return commentsCollection.findOne({ _id: new ObjectId(id) });
-    },
-};
+    // Finding only one comment.
+    async findById(id: string): Promise<CommentDocument | null> {
+        return this.commentModel.findOne({ _id: id });
+    }
+}
+
+export const commentsQueryRepository = new CommentsQueryRepository(CommentModel);

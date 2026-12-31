@@ -5,4 +5,6 @@ export type Comment = {
     userId: string;
     userLogin: string;
     createdAt: Date;
+    likesCount: number;
+    dislikesCount: number;
 };
